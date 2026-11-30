@@ -373,7 +373,7 @@ Page({
     this.ears = [{ a: 0, v: 0 }, { a: 0, v: 0 }]; this.tail = { phase: 0, amp: .04, flick: 0, x: 0, y: 0, angle: 0, grip: null, releaseTime: 0, slipped: false }
     this.joints = new Float32Array([].concat(...REST_TAIL))
     this.handAngle = -.68; this.targetHandAngle = -.68
-    this.handPoint = null; this.handOpacity = 0; this.handFrameTime = 0
+    this.handPoint = null; this.handOpacity = 0; this.handFrameTime = 0; this.handVisibleUntil = 0
   },
 
   initGL(c) {
@@ -526,6 +526,10 @@ Page({
   },
 
   // ---------- 手势 ----------
+  wristAngle(point, directionX) {
+    const wristX = this.W * (.81 - .16 * directionX)
+    return clamp(Math.atan2(point.x - wristX, Math.max(this.H - point.y, 24)), -.95, .85)
+  },
   pt(e) {
     const touches = e.touches && e.touches.length ? e.touches : e.changedTouches || []
     const t = this.touch ? touches.find(point => point.identifier === this.touch.id) : touches[0]
@@ -545,8 +549,9 @@ Page({
     if (!point) return
     this.tail.slipped = false
     this.touch = point
-    this.handAngle = this.targetHandAngle = -.68
+    this.handAngle = this.targetHandAngle = this.wristAngle(point, 0)
     this.handPoint = point; this.handOpacity = 1; this.handFrameTime = Date.now()
+    this.handVisibleUntil = this.handFrameTime + 180
     this.grabTail(this.touch)
     this.react(this.touch.x, this.touch.y, 1)
     this.purr && this.purr.resume()
@@ -557,7 +562,7 @@ Page({
     if (!p) return
     const dx = p.x - this.touch.x, dy = p.y - this.touch.y
     const distance = Math.hypot(dx, dy)
-    if (distance >= 1) this.targetHandAngle = -.68 + .20 * dx / distance
+    if (distance >= 1) this.targetHandAngle = this.wristAngle(p, dx / distance)
     if (!this.dragTail(p) && (!this.tail.slipped || this.toUV(p.x,p.y)[0]<IMG.tail[0])) {
       this.brush(this.touch.x, this.touch.y, p.x, p.y)
       this.grabTail(p)
@@ -896,7 +901,7 @@ Page({
     const dt = clamp(now - this.handFrameTime, 0, 50)
     this.handFrameTime = now
     this.handAngle += (this.targetHandAngle - this.handAngle) * (1 - Math.exp(-dt / 85))
-    if (!this.touch) this.handOpacity = Math.max(0, this.handOpacity - dt / 150)
+    if (!this.touch && now >= this.handVisibleUntil) this.handOpacity = Math.max(0, this.handOpacity - dt / 150)
     gl.uniform1f(U.handOpacity, this.handOpacity)
     if (this.handPoint && this.handReady && this.handOpacity > 0) {
       const lift = 1 - this.handOpacity
