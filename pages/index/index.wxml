@@ -1,0 +1,37 @@
+<view class="wrap {{night?'night':''}}">
+  <view id="pet-surface" class="cv pet-surface" bindtouchstart="onStart" catchtouchmove="onMove"
+    bindtouchend="onEnd" bindtouchcancel="onEnd">
+    <canvas type="webgl" id="gl" class="cv" disable-scroll="true"></canvas>
+    <canvas type="2d" id="fx" class="cv top" disable-scroll="true"></canvas>
+  </view>
+  <view wx:if="{{!panel}}" class="settings-tab" aria-role="button" catchtap="openPanel">设置</view>
+  <view wx:if="{{!panel}}" class="purr">{{purrText}}</view>
+
+  <block wx:if="{{panel}}">
+    <view class="scrim" catchtap="closePanel"></view>
+    <view class="drawer {{night?'dark':''}}">
+      <view class="heading"><text>设置</text><button class="action" bindtap="closePanel">收起</button></view>
+      <scroll-view scroll-y class="scroll">
+        <view class="content">
+          <view class="row"><text>姿势</text><button class="action" bindtap="togglePose">{{pose==='back'?'试试仰躺':'切回摸背'}}</button></view>
+          <view class="row"><text>{{pose==='back'?'猫咪':'毛色'}}</text><text class="value">{{pose==='belly' && idx===0?'原色白毛':coats[idx].name}} · {{materialLabel}}</text></view>
+          <view class="palette">
+            <button wx:for="{{coats}}" wx:key="name" data-i="{{index}}" bindtap="pick" class="sample {{idx===index?'selected':''}}"
+              aria-label="{{pose==='belly' && index===0?'原色白毛':item.name}}" aria-pressed="{{idx===index}}">
+              <view class="swatch" style="background:{{pose==='belly' && index===0?'#e3ded2':item.swatch}}"></view>
+              <text>{{pose==='belly' && index===0?'原色白毛':item.name}}</text>
+            </button>
+          </view>
+          <view class="row"><text>大小</text><text class="value">{{size}}%</text></view>
+          <slider min="0" max="10" step="1" value="{{sizeStep}}" block-size="20" activeColor="#a56942" bindchanging="onSize" bindchange="onSize"/>
+          <view class="row"><text>胖瘦</text><text class="value">{{girth}}%</text></view>
+          <slider min="0" max="10" step="1" value="{{girthStep}}" block-size="20" activeColor="#a56942" bindchanging="onGirth" bindchange="onGirth"/>
+          <view class="row divided"><text>夜晚模式</text><switch checked="{{night}}" bindchange="toggleNight" color="#976849"/></view>
+          <view class="row"><text>呼噜声</text><switch checked="{{sound}}" bindchange="toggleSound" color="#976849"/></view>
+          <view class="row"><text>震动</text><switch checked="{{vib}}" bindchange="toggleVib" color="#976849"/></view>
+          <button wx:if="{{materialLabel!=='无毛'}}" class="action groom" bindtap="smooth">理顺猫毛</button>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+</view>

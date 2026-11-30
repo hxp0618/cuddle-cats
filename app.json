@@ -1,0 +1,6 @@
+{
+  "pages": ["pages/index/index"],
+  "window": { "navigationBarTitleText": "撸猫", "navigationBarBackgroundColor": "#FBF3EA", "navigationBarTextStyle": "black", "backgroundColor": "#FBF3EA" },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
